@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Taco Bell 50K — Five Ways</title>
+<style>
+  :root{--purple:#702082;--magenta:#e3137b;--pink:#ff5fa2;--teal:#00c2cb;--yellow:#ffd200;--ink:#160726;--cream:#fff7ef;}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Trebuchet MS',system-ui,sans-serif;min-height:100vh;padding:48px 20px 80px;color:var(--cream);
+    background:radial-gradient(circle at 15% 15%,rgba(227,19,123,.35),transparent 40%),
+      radial-gradient(circle at 85% 80%,rgba(0,194,203,.35),transparent 45%),var(--ink);}
+  .wrap{max-width:1080px;margin:0 auto}
+  header{text-align:center;margin-bottom:14px}
+  .bell{font-size:54px;filter:drop-shadow(0 6px 0 rgba(0,0,0,.4))}
+  h1{font-size:clamp(34px,7vw,72px);line-height:.95;letter-spacing:-2px;text-transform:uppercase;font-weight:900;
+    background:linear-gradient(90deg,var(--yellow),var(--pink),var(--teal));-webkit-background-clip:text;background-clip:text;color:transparent;}
+  .sub{opacity:.9;margin:14px auto 0;font-size:18px;max-width:660px;line-height:1.5}
+  .facts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:22px}
+  .facts span{border:2px dashed var(--yellow);color:var(--yellow);border-radius:999px;padding:7px 16px;font-size:13px;font-weight:bold;letter-spacing:1px;text-transform:uppercase}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:22px;margin-top:44px}
+  .card{display:block;text-decoration:none;color:inherit;border-radius:22px;overflow:hidden;position:relative;
+    background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);transition:transform .18s,box-shadow .18s}
+  .card:hover{transform:translateY(-8px) rotate(-.6deg);box-shadow:0 26px 50px rgba(0,0,0,.45)}
+  .swatch{height:120px;display:flex;align-items:center;justify-content:center;font-size:46px}
+  .c1 .swatch{background:linear-gradient(135deg,#5c1d8c,#00d4d4)}
+  .c2 .swatch{background:linear-gradient(135deg,#0a0a1f,#39ff14)}
+  .c3 .swatch{background:linear-gradient(135deg,#c1440e,#ffb300)}
+  .c4 .swatch{background:linear-gradient(135deg,#3a3a3a,#f4f1e8);color:#16140f}
+  .c5 .swatch{background:linear-gradient(135deg,#fd9bbe,#1442b8)}
+  .meta{padding:18px 20px 22px}
+  .meta h2{font-size:20px;text-transform:uppercase;letter-spacing:.5px}
+  .meta p{opacity:.72;font-size:14px;margin-top:6px;line-height:1.5}
+  .num{position:absolute;top:12px;left:14px;font-weight:900;font-size:14px;background:#000;color:#fff;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+  footer{text-align:center;opacity:.55;font-size:13px;margin-top:54px;line-height:1.7}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="bell">🏃🌮</div>
+      <h1>Taco Bell 50K</h1>
+      <p class="sub">The world's most gastricly demanding ultramarathon — 31 miles, 10 Taco Bells, finish under 11 hours, become a SURVIVOR. Same race, same rules, same real Strava route. Reimagined five fun ways. Pick a vibe.</p>
+      <div class="facts"><span>Oct 3, 2026</span><span>10 Taco Bells</span><span>Under 11 Hours</span><span>Denver, CO</span></div>
+    </header>
+
+    <div class="grid">
+      <a class="card c1" href="v1-y2k.html">
+        <span class="num">1</span><div class="swatch">📼</div>
+        <div class="meta"><h2>Run for the Border</h2><p>Y2K neon nostalgia — purple, teal, chunky type, scrolling marquee. Retro drive-thru energy.</p></div>
+      </a>
+      <a class="card c2" href="v2-arcade.html">
+        <span class="num">2</span><div class="swatch">🎮</div>
+        <div class="meta"><h2>8-Bit Arcade Quest</h2><p>The race as a video game: CRT scanlines, pixel pins, "Player 1 Start," bonus rounds.</p></div>
+      </a>
+      <a class="card c3" href="v3-fiesta.html">
+        <span class="num">3</span><div class="swatch">🎉</div>
+        <div class="meta"><h2>La Gran Carrera</h2><p>Lotería-fiesta warmth — papel picado, festive color, una piñata of regret.</p></div>
+      </a>
+      <a class="card c4" href="v4-tabloid.html">
+        <span class="num">4</span><div class="swatch">📰</div>
+        <div class="meta"><h2>The Daily Crunch</h2><p>Supermarket-tabloid front page: screaming headlines, halftone newsprint, doctors baffled.</p></div>
+      </a>
+      <a class="card c5" href="v5-casabonita.html">
+        <span class="num">5</span><div class="swatch">🏰</div>
+        <div class="meta"><h2>Cliff-Diver Cantina</h2><p>Casa Bonita pink — speckled hot-pink, cream cards, big blue script wordmark, festive cantina kitsch.</p></div>
+      </a>
+    </div>
+
+    <p class="sub" style="margin-top:40px;font-size:15px;opacity:.7">Every version keeps the real rules, race details, challenges, volunteer &amp; charity copy word-for-word — with a live countdown, the official Strava route embed, and a themed map of the start line.</p>
+
+    <footer>
+      A fan-made creative reimagining for fun · This event is not sponsored by or endorsed by Taco Bell Corp., so be cool.
+    </footer>
+  </div>
+</body>
+</html>

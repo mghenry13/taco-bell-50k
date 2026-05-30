@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Taco Bell 50K — Cliff-Diver Cantina</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Pacifico&family=Slabo+13px&display=swap');
+  :root{
+    --pink:#fd9bbe; --ink:#131313; --cream:#fcfcde; --magenta:#aa0990;
+    --rust:#af443a; --blue:#1442b8; --yellow:#ffd43c; --lightpink:#fee2ec;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Slabo 13px',Georgia,serif;color:var(--ink);font-size:17px;line-height:1.5;
+    background:
+      radial-gradient(circle, rgba(255,255,255,.55) 1.4px, transparent 1.6px) 0 0/22px 22px,
+      radial-gradient(circle, rgba(170,9,144,.10) 1.4px, transparent 1.6px) 11px 11px/22px 22px,
+      var(--pink);}
+  a{color:var(--blue)}
+  .display{font-family:'Bagel Fat One',system-ui,sans-serif;font-weight:400}
+  .script{font-family:'Pacifico',cursive}
+
+  /* top star marquee */
+  .marquee{background:var(--ink);overflow:hidden;white-space:nowrap;padding:9px 0;border-bottom:3px solid var(--yellow)}
+  .marquee span{display:inline-block;color:var(--yellow);font-family:'Bagel Fat One';font-size:14px;letter-spacing:1px;animation:scroll 24s linear infinite;padding-left:100%}
+  @keyframes scroll{to{transform:translateX(-100%)}}
+
+  .topnav{display:flex;align-items:center;justify-content:space-between;padding:14px 22px}
+  .topnav .brand{font-family:'Pacifico';color:var(--blue);font-size:24px}
+  .topnav a{text-decoration:none;color:var(--ink);font-family:'Bagel Fat One';font-size:13px;
+    background:var(--cream);border:2px solid var(--ink);border-radius:999px;padding:7px 14px}
+
+  .hero{margin:14px 16px 0;border-radius:26px;overflow:hidden;border:4px solid var(--ink);
+    background:radial-gradient(circle at 50% -20%,var(--magenta),#7a0768 60%,#4d0442);
+    color:var(--cream);text-align:center;padding:54px 22px 60px;position:relative;box-shadow:0 16px 0 rgba(0,0,0,.15)}
+  .hero .deco{position:absolute;font-size:42px;opacity:.92}
+  .eyebrow{font-family:'Pacifico';color:var(--yellow);font-size:clamp(20px,4vw,30px)}
+  .subhead{margin-top:6px;font-size:17px;opacity:.95}
+  .hero h1{font-family:'Bagel Fat One';font-size:clamp(48px,12vw,120px);line-height:.92;margin:12px 0 4px;
+    color:var(--cream);text-shadow:4px 4px 0 var(--rust),0 0 0 #000;letter-spacing:1px}
+  .edition{font-family:'Bagel Fat One';font-size:clamp(13px,2.3vw,18px);max-width:760px;margin:8px auto 0;color:var(--yellow);line-height:1.5}
+  .lede{max-width:620px;margin:18px auto 24px;font-size:18px;line-height:1.6}
+  .lede b{color:var(--yellow)}
+  .count{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+  .count div{background:var(--cream);color:var(--ink);border:3px solid var(--ink);border-radius:16px;padding:12px 16px;min-width:82px;box-shadow:0 5px 0 rgba(0,0,0,.25)}
+  .count b{font-family:'Bagel Fat One';font-size:32px;display:block;line-height:1;color:var(--magenta)}
+  .count small{letter-spacing:1px;font-size:11px}
+
+  /* signature script wordmark band (à la Casa Bonita) */
+  .wordmark{text-align:center;padding:30px 16px 10px;overflow:hidden}
+  .wordmark span{font-family:'Pacifico';color:var(--blue);font-size:clamp(54px,15vw,150px);line-height:1;
+    text-shadow:3px 3px 0 var(--cream)}
+
+  section{max-width:1000px;margin:0 auto;padding:46px 22px}
+  h2{font-family:'Bagel Fat One';text-align:center;color:var(--magenta);font-size:clamp(28px,5vw,46px);margin-bottom:8px}
+  .sub{text-align:center;max-width:580px;margin:0 auto 28px;font-size:15px;color:var(--rust);font-weight:bold}
+  .note{text-align:center;margin-top:16px;font-size:15px;color:var(--ink)}
+
+  .card{background:var(--cream);border:4px solid var(--ink);border-radius:22px;padding:28px;box-shadow:0 10px 0 rgba(0,0,0,.18)}
+  .details{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px;text-align:center}
+  .details div{background:var(--lightpink);border:3px solid var(--ink);border-radius:16px;padding:18px}
+  .details .k{font-family:'Bagel Fat One';color:var(--blue);font-size:13px;letter-spacing:.5px}
+  .details .v{margin-top:8px;font-size:17px}
+
+  #map{height:380px;border-radius:20px;border:4px solid var(--ink);box-shadow:0 10px 0 rgba(0,0,0,.18)}
+  .tb-pin div{font-family:'Bagel Fat One'}
+  .strava{margin-top:18px;border-radius:20px;overflow:hidden;border:4px solid var(--ink);box-shadow:0 10px 0 rgba(0,0,0,.18)}
+  .strava iframe{width:100%;height:420px;border:0;display:block;background:#111}
+
+  ul.rules{list-style:none;display:grid;gap:14px}
+  ul.rules li{display:flex;gap:14px;align-items:flex-start;font-size:17px;line-height:1.5}
+  ul.rules .rnum{font-family:'Bagel Fat One';color:var(--cream);background:var(--magenta);min-width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex:0 0 auto;font-size:15px}
+  .chal{display:grid;gap:14px}
+  .chal div{background:var(--cream);border:3px dashed var(--rust);border-radius:14px;padding:16px 18px;font-size:17px}
+
+  .cta{display:inline-block;text-decoration:none;font-family:'Bagel Fat One';font-size:18px;color:var(--cream);
+    background:var(--blue);padding:15px 38px;border-radius:999px;border:3px solid var(--ink);box-shadow:0 7px 0 rgba(0,0,0,.3);transition:transform .1s,box-shadow .1s}
+  .cta:hover{transform:translateY(3px);box-shadow:0 4px 0 rgba(0,0,0,.3)}
+  .cta.magenta{background:var(--magenta)}
+  .ctawrap{text-align:center}
+
+  /* rust band (like FOLLOW US) */
+  .band{background:var(--rust);color:var(--cream);margin-top:30px}
+  .band section{max-width:1000px}
+  .band h2{color:var(--cream)}
+  .band .sub{color:var(--yellow)}
+  .charity{display:flex;gap:22px;align-items:center;flex-wrap:wrap;justify-content:center}
+  .charity img{height:90px;background:#fff;border-radius:12px;padding:8px}
+  .charity p{flex:1;min-width:260px;font-size:17px;line-height:1.55}
+
+  footer{text-align:center;padding:40px 22px;background:var(--ink);color:var(--pink);font-size:14px;line-height:1.8}
+  footer .script{color:var(--yellow);font-size:30px;display:block;margin-bottom:6px}
+</style>
+</head>
+<body>
+  <div class="marquee"><span class="display">★ ¡IT'S ALMOST TACO TIME! ★ TACO BELL 50K ★ RUN · EAT · SURVIVE ★ 31 MILES · 10 TACO BELLS · 11 HOURS ★ ¡VIVA! ★ &nbsp;</span></div>
+
+  <div class="topnav">
+    <div class="brand">Taco Bell 50K</div>
+    <a href="index.html">← all 5 styles</a>
+  </div>
+
+  <header class="hero">
+    <div class="deco" style="top:20px;left:7%">⭐</div>
+    <div class="deco" style="top:46px;right:9%">🌮</div>
+    <div class="deco" style="bottom:30px;left:12%">🌶️</div>
+    <div class="deco" style="bottom:22px;right:14%">🔔</div>
+    <p class="eyebrow">¡It's almost taco time!</p>
+    <p class="subhead">Join us for a fun-filled day of running and excitement.</p>
+    <h1>TACO BELL 50K</h1>
+    <p class="edition">The Loco Strikes Back · 9th Edition of the International Taco Bell 50k Ultramarathon</p>
+    <p class="lede">Pull up a sombrero. Part urban legend, part dare — with a higher DNF rate than the Leadville 100 and more barking spiders than the Barkley Marathons. Legend says it began with a hot tub, a stoic Russian, a short king from New York, and Susie. Held every early October in Denver to coincide with International Taco Day. <b>Finish, and you're a SURVIVOR — revered and heckled for life.</b></p>
+    <div class="count">
+      <div><b id="d">00</b><small>DAYS</small></div><div><b id="h">00</b><small>HRS</small></div>
+      <div><b id="m">00</b><small>MINS</small></div><div><b id="s">00</b><small>SECS</small></div>
+    </div>
+  </header>
+
+  <div class="wordmark"><span>¡Taco Bell 50K!</span></div>
+
+  <section>
+    <h2>Race Details</h2>
+    <div class="card"><div class="details">
+      <div><div class="k">Date</div><div class="v" id="d-date"></div></div>
+      <div><div class="k">Start Time</div><div class="v" id="d-time"></div></div>
+      <div><div class="k">Location</div><div class="v" id="d-loc"></div></div>
+    </div></div>
+  </section>
+
+  <section>
+    <h2>The Course</h2>
+    <p class="sub">The real 30.9-mile Strava loop · start &amp; finish at 447 S Broadway</p>
+    <div class="strava"><iframe loading="lazy" id="strava" title="Taco Bell 50k route on Strava"></iframe></div>
+    <p class="ctawrap" style="margin:18px 0 26px"><a class="cta" id="stravabtn" href="#" target="_blank" rel="noopener">Open on Strava »</a></p>
+    <div id="map"></div>
+    <p class="note">All 10 Taco Bell stops sit right on the loop. Tap any 🌮 for what you have to eat there.</p>
+  </section>
+
+  <section>
+    <h2>The 10 Taco Bell Stops</h2>
+    <p class="sub">Tap any stop to open it in Google Maps · numbered in order around the loop</p>
+    <div id="stoplist"></div>
+  </section>
+
+  <section>
+    <h2>Race Rules</h2>
+    <div class="card"><ul class="rules" id="rules"></ul></div>
+  </section>
+
+  <section>
+    <h2>Congratulations?</h2>
+    <div class="chal" id="chal"></div>
+  </section>
+
+  <section class="ctawrap"><a class="cta" id="register" href="#">Register for 2026</a></section>
+
+  <section>
+    <h2>Volunteer With Us</h2>
+    <div class="card" style="text-align:center">
+      <p style="font-size:17px;line-height:1.6" id="vol"></p>
+      <p style="margin-top:22px"><a class="cta magenta" id="volunteer" href="#">Volunteer for 2026</a></p>
+    </div>
+  </section>
+
+  <div class="band">
+    <section>
+      <h2>Charity Partner</h2>
+      <div class="charity"><img id="achilles" alt="Achilles International Denver Chapter"/><p id="char"></p></div>
+      <p class="ctawrap" style="margin-top:22px"><a class="cta" id="donate" href="#" target="_blank" rel="noopener">Donate</a></p>
+    </section>
+  </div>
+
+  <section>
+    <h2>FAQ</h2>
+    <div id="faq"></div>
+  </section>
+
+  <footer>
+    <span class="script">¡Gracias!</span>
+    This event is not sponsored by or endorsed by Taco Bell Corp., so be cool.<br/>
+    Fan-made Casa-Bonita-style tribute · self-supported novelty run.
+  </footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="route.js"></script>
+<script src="data.js"></script>
+<script>
+  document.getElementById('d-date').textContent = TB.details.date;
+  document.getElementById('d-time').textContent = TB.details.time;
+  document.getElementById('d-loc').textContent = TB.details.location;
+  document.getElementById('strava').src = TB.strava;
+  document.getElementById('stravabtn').href = TB.stravaRoute;
+  document.getElementById('vol').textContent = TB.volunteer;
+  document.getElementById('char').textContent = TB.charity;
+  document.getElementById('achilles').src = TB.achillesLogo;
+  document.getElementById('register').href = TB.site;
+  document.getElementById('volunteer').href = TB.site;
+  document.getElementById('donate').href = TB.charityUrl;
+  document.getElementById('chal').innerHTML = TB.challenges.map(function(c){return '<div>'+c+'</div>';}).join('');
+  TB_renderRules(document.getElementById('rules'), '', true);
+  TB_countdown({d:'d',h:'h',m:'m',s:'s'});
+  TB_buildMap('map', { tile:"https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", marker:"#aa0990", accent:"#ffd43c", line:"#1442b8", casing:"#fcfcde", glow:false });
+  TB_renderStopList(document.getElementById('stoplist'));
+  TB_renderFAQ(document.getElementById('faq'));
+</script>
+</body>
+</html>

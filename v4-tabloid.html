@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Taco Bell 50K — WORLD EXCLUSIVE</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Anton&family=Oswald:wght@400;600;700&family=Special+Elite&display=swap');
+  :root{--paper:#f4f1e8;--ink:#16140f;--red:#cc1f1f;--blue:#1b3a8c}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Oswald',sans-serif;color:var(--ink);background:#ddd9cc;
+    background-image:radial-gradient(rgba(0,0,0,.04) 1px,transparent 1px);background-size:4px 4px}
+  a{color:inherit}
+  .back{position:fixed;top:12px;left:12px;z-index:1000;background:var(--ink);color:var(--paper);padding:7px 13px;font-size:12px;text-decoration:none;font-weight:700;text-transform:uppercase;letter-spacing:1px}
+  .paper{max-width:1000px;margin:0 auto;background:var(--paper);border-left:2px solid var(--ink);border-right:2px solid var(--ink)}
+  .nameplate{text-align:center;border-bottom:5px double var(--ink);padding:16px 16px 8px}
+  .nameplate .kick{font-family:'Special Elite';font-size:12px;letter-spacing:2px;text-transform:uppercase}
+  .nameplate h1{font-family:'Anton';font-size:clamp(40px,11vw,104px);line-height:.9;letter-spacing:1px;text-transform:uppercase}
+  .dateline{display:flex;justify-content:space-between;font-family:'Special Elite';font-size:12px;border-top:2px solid var(--ink);border-bottom:2px solid var(--ink);padding:5px 14px;text-transform:uppercase;flex-wrap:wrap;gap:6px}
+  .lead{padding:24px 22px 6px;text-align:center}
+  .kicker2{font-family:'Special Elite';font-size:13px;letter-spacing:2px;text-transform:uppercase}
+  .splash{font-family:'Anton';font-size:clamp(32px,7vw,64px);line-height:.95;text-transform:uppercase;color:var(--red);text-shadow:2px 2px 0 rgba(0,0,0,.12);margin:8px 0}
+  .splash .blk{color:var(--ink)}
+  .lede{font-family:'Oswald';font-size:19px;max-width:680px;margin:14px auto 6px;font-weight:500;line-height:1.5}
+  .lede b{background:var(--ink);color:var(--paper);padding:0 6px}
+  .byline{font-family:'Special Elite';font-size:13px;margin-top:10px}
+  .count{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:18px 0 4px}
+  .count div{border:3px solid var(--ink);background:#fff;padding:8px 14px;min-width:74px}
+  .count b{font-family:'Anton';font-size:30px;display:block;line-height:1}
+  .count small{font-family:'Special Elite';font-size:10px;letter-spacing:1px}
+  .stamp{display:block;width:max-content;margin:14px auto 0;border:4px double var(--red);color:var(--red);font-family:'Anton';text-transform:uppercase;padding:6px 14px;transform:rotate(-6deg);font-size:18px;letter-spacing:1px}
+  .cols{padding:24px 22px;column-count:2;column-gap:30px;column-rule:1px solid #bbb}
+  @media(max-width:680px){.cols{column-count:1}}
+  .box{break-inside:avoid;border:3px solid var(--ink);background:#fff;padding:18px;margin-bottom:22px}
+  .box h2{font-family:'Anton';font-size:24px;text-transform:uppercase;border-bottom:3px solid var(--red);margin-bottom:14px;letter-spacing:.5px}
+  .details div{display:flex;justify-content:space-between;border-bottom:1px dotted #999;padding:7px 0;font-size:16px}
+  .details .k{font-family:'Anton';text-transform:uppercase}
+  .rules{list-style:none;display:grid;gap:11px}
+  .rules li{display:flex;gap:10px;font-size:16px;line-height:1.35;border-bottom:1px dotted #999;padding-bottom:9px}
+  .rules li:last-child{border-bottom:0}
+  .rules .rnum{font-family:'Anton';color:var(--red);font-size:21px;line-height:1;flex:0 0 auto}
+  .chal div{font-family:'Oswald';font-size:16px;border-bottom:1px dotted #999;padding:8px 0;font-style:italic}
+  .mapwrap{padding:0 22px 10px}
+  .mapwrap h2{font-family:'Anton';font-size:28px;text-transform:uppercase;border-bottom:4px solid var(--ink);margin-bottom:6px}
+  .sub{font-family:'Special Elite';font-size:13px;margin-bottom:14px}
+  #map{height:380px;border:4px solid var(--ink);filter:grayscale(.35) contrast(1.05)}
+  .tb-pin div{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px}
+  .strava{margin:16px 22px;border:4px solid var(--ink)}
+  .strava iframe{width:100%;height:420px;border:0;display:block;background:#111;filter:grayscale(.35)}
+  .strava .cap{font-family:'Special Elite';font-size:12px;padding:6px 10px;border-top:2px solid var(--ink)}
+  .adbar{margin:16px 22px;border:3px solid var(--ink);background:#fff;padding:18px;display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+  .adbar img{height:84px;background:#fff}
+  .adbar .body{flex:1;min-width:240px}
+  .adbar h3{font-family:'Anton';text-transform:uppercase;font-size:20px;margin-bottom:6px}
+  .adbar p{font-size:15px;line-height:1.4}
+  .cta{display:inline-block;margin-top:10px;background:var(--ink);color:var(--paper);font-family:'Anton';text-transform:uppercase;letter-spacing:1px;padding:11px 22px;text-decoration:none;font-size:15px}
+  .cta.red{background:var(--red)}
+  .ctarow{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;padding:8px 22px 26px}
+  footer{border-top:5px double var(--ink);padding:24px 22px;font-family:'Special Elite';font-size:12px;text-align:center;line-height:1.9}
+</style>
+</head>
+<body>
+  <a class="back" href="index.html">← All 4 Styles</a>
+  <div class="paper">
+    <div class="nameplate">
+      <div class="kick">★ World Exclusive ★ 9th Edition ★ "All The Tacos Fit To Print" ★</div>
+      <h1>The Daily Crunch</h1>
+    </div>
+    <div class="dateline">
+      <span id="dl-date">—</span><span id="dl-loc">—</span><span>Edition: The Loco Strikes Back</span>
+    </div>
+
+    <div class="lead">
+      <div class="kicker2">It's Almost Taco Time! — Join Us For A Fun-Filled Day Of Running And Excitement</div>
+      <div class="splash">"World's Most <span class="blk">Gastricly Demanding</span> Race" — And They Run It On Purpose!</div>
+      <p class="lede">Higher DNF rate than the Leadville 100. More barking spiders than the Barkley Marathons. Legend says it began with a hot tub, a stoic Russian, a short king from New York, and Susie. <b>Finish, and you're a SURVIVOR — revered and heckled for life.</b></p>
+      <p class="byline">By Staff Correspondent · Reporting From The Drive-Thru · Denver, CO</p>
+      <div class="count">
+        <div><b id="d">00</b><small>DAYS</small></div><div><b id="h">00</b><small>HRS</small></div>
+        <div><b id="m">00</b><small>MINS</small></div><div><b id="s">00</b><small>SECS</small></div>
+      </div>
+      <span class="stamp">Post Time Approaching!</span>
+    </div>
+
+    <div class="cols">
+      <div class="box">
+        <h2>Race Details</h2>
+        <div class="details">
+          <div><span class="k">Date</span><span id="d-date"></span></div>
+          <div><span class="k">Start</span><span id="d-time"></span></div>
+          <div><span class="k">Location</span><span id="d-loc"></span></div>
+        </div>
+      </div>
+      <div class="box">
+        <h2>Congratulations?</h2>
+        <div class="chal" id="chal"></div>
+      </div>
+      <div class="box">
+        <h2>The Rules</h2>
+        <ul class="rules" id="rules"></ul>
+      </div>
+    </div>
+
+    <div class="strava">
+      <iframe loading="lazy" id="strava" title="Taco Bell 50k route on Strava"></iframe>
+      <div class="cap">FIG. 1 — The official 30.9-mile route, as recorded on Strava. Authorities have seen it. They have questions.</div>
+    </div>
+    <div class="ctarow"><a class="cta red" id="stravabtn" href="#" target="_blank" rel="noopener">Open On Strava →</a></div>
+
+    <div class="mapwrap">
+      <h2>Map Of The Madness</h2>
+      <p class="sub">The real 30.9-mile Strava loop — start &amp; finish at 447 S Broadway — with all 10 Taco Bell stops around it — tap a pin for what to eat ▼</p>
+      <div id="map"></div>
+    </div>
+
+    <div class="mapwrap">
+      <h2>The 10 Taco Bell Stops</h2>
+      <p class="sub">Tap any stop to open it in Google Maps — numbered in order around the loop ▼</p>
+      <div id="stoplist"></div>
+    </div>
+
+    <div class="adbar">
+      <img id="achilles" alt="Achilles International Denver Chapter"/>
+      <div class="body">
+        <h3>Charity Partner</h3>
+        <p id="char"></p>
+        <a class="cta red" id="donate" href="#" target="_blank" rel="noopener">Donate Today</a>
+      </div>
+    </div>
+
+    <div class="adbar">
+      <div class="body">
+        <h3>Volunteer With Us</h3>
+        <p id="vol"></p>
+        <a class="cta" id="volunteer" href="#">Volunteer for 2026</a>
+      </div>
+    </div>
+
+    <div class="ctarow">
+      <a class="cta red" id="register" href="#">Register for 2026</a>
+    </div>
+
+    <div class="mapwrap">
+      <h2>Reader FAQ</h2>
+      <div id="faq"></div>
+    </div>
+
+    <footer>
+      THE DAILY CRUNCH is a fan-made parody. This event is not sponsored by or endorsed by Taco Bell Corp., so be cool.<br/>
+      Self-supported novelty run. No refunds on regret.
+    </footer>
+  </div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="route.js"></script>
+<script src="data.js"></script>
+<script>
+  document.getElementById('d-date').textContent = TB.details.date;
+  document.getElementById('d-time').textContent = TB.details.time;
+  document.getElementById('d-loc').textContent = TB.details.location;
+  document.getElementById('dl-date').textContent = TB.details.date;
+  document.getElementById('dl-loc').textContent = TB.details.location;
+  document.getElementById('strava').src = TB.strava;
+  document.getElementById('stravabtn').href = TB.stravaRoute;
+  document.getElementById('vol').textContent = TB.volunteer;
+  document.getElementById('char').textContent = TB.charity;
+  document.getElementById('achilles').src = TB.achillesLogo;
+  document.getElementById('register').href = TB.site;
+  document.getElementById('volunteer').href = TB.site;
+  document.getElementById('donate').href = TB.charityUrl;
+  document.getElementById('chal').innerHTML = TB.challenges.map(function(c){return '<div>'+c+'</div>';}).join('');
+  TB_renderRules(document.getElementById('rules'), '', true);
+  TB_countdown({d:'d',h:'h',m:'m',s:'s'});
+  TB_buildMap('map', { tile:"https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", marker:"#cc1f1f", accent:"#16140f", line:"#16140f", casing:"#f4f1e8", glow:false });
+  TB_renderStopList(document.getElementById('stoplist'));
+  TB_renderFAQ(document.getElementById('faq'));
+</script>
+</body>
+</html>

@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Taco Bell 50K — La Gran Carrera</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Rye&family=Fredoka:wght@500;600;700&display=swap');
+  :root{--rust:#c1440e;--sun:#ffb300;--chili:#e23636;--lime:#7cb518;--teal:#1fb6c4;--cream:#fff4e0;--brown:#4a2511}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Fredoka',sans-serif;color:var(--brown);background:var(--cream)}
+  a{text-decoration:none}
+  .back{position:fixed;top:14px;left:14px;z-index:1000;background:var(--brown);color:var(--cream);padding:8px 14px;border-radius:999px;font-size:12px}
+  .banner{display:flex;height:26px;position:relative;background:repeating-linear-gradient(90deg,var(--chili) 0 14.28%,var(--sun) 0 28.56%,var(--lime) 0 42.84%,var(--teal) 0 57.12%,var(--rust) 0 71.4%)}
+  .banner::after{content:"";position:absolute;left:0;right:0;bottom:0;height:14px;background:var(--cream);
+    -webkit-mask:radial-gradient(circle at 10px 14px,transparent 9px,#000 10px) 0 0/20px 20px;mask:radial-gradient(circle at 10px 14px,transparent 9px,#000 10px) 0 0/20px 20px}
+  .hero{position:relative;text-align:center;padding:64px 22px 78px;overflow:hidden;background:radial-gradient(circle at 50% -10%,var(--sun),var(--rust) 72%)}
+  .hero .deco{position:absolute;font-size:46px;opacity:.9}
+  .eyebrow{font-family:'Rye';color:var(--cream);font-size:clamp(15px,2.6vw,22px);text-shadow:2px 2px 0 var(--brown)}
+  .subhead{color:var(--cream);opacity:.95;margin-top:8px;font-size:17px}
+  h1{font-family:'Rye';color:var(--cream);font-size:clamp(40px,10vw,92px);line-height:1;text-shadow:4px 4px 0 var(--brown);margin:14px 0 6px}
+  .edition{font-family:'Rye';color:var(--sun);font-size:clamp(14px,2.4vw,20px);max-width:720px;margin:0 auto;text-shadow:2px 2px 0 var(--brown);line-height:1.4}
+  .lede{color:var(--cream);max-width:620px;margin:18px auto 22px;font-size:18px;font-weight:500;line-height:1.55}
+  .lede b{color:var(--sun)}
+  .count{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+  .count div{background:rgba(74,37,17,.55);border:3px solid var(--sun);border-radius:12px;padding:12px 16px;min-width:78px}
+  .count b{font-family:'Rye';font-size:30px;display:block;color:var(--cream);line-height:1.1}
+  .count small{font-size:11px;color:var(--sun);letter-spacing:1px}
+  section{max-width:1000px;margin:0 auto;padding:58px 22px}
+  h2{font-family:'Rye';text-align:center;color:var(--rust);font-size:clamp(28px,5vw,44px);margin-bottom:10px}
+  .lede2{text-align:center;max-width:560px;margin:0 auto 30px;font-size:16px;color:#6b4a30}
+  .card{background:#fff;border:3px dashed var(--rust);border-radius:20px;padding:28px}
+  .details{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px;text-align:center}
+  .details div{background:var(--cream);border-radius:14px;padding:18px;border:2px solid var(--sun)}
+  .details .k{font-family:'Rye';color:var(--chili);font-size:13px}
+  .details .v{margin-top:8px;font-size:17px}
+  #map{height:360px;border-radius:18px;border:5px solid var(--sun);box-shadow:0 10px 0 var(--rust)}
+  .tb-pin div{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px}
+  .strava{margin-top:18px;border-radius:16px;overflow:hidden;border:5px solid var(--lime);box-shadow:0 10px 0 var(--rust)}
+  .strava iframe{width:100%;height:420px;border:0;display:block;background:#111}
+  .note{text-align:center;margin-top:16px;font-size:15px;color:#6b4a30}
+  .rules{list-style:none;display:grid;gap:14px}
+  .rules li{display:flex;gap:14px;align-items:flex-start;font-size:17px;line-height:1.45}
+  .rules .rnum{font-family:'Rye';color:#fff;background:var(--chili);min-width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex:0 0 auto;font-size:14px}
+  .chal{display:grid;gap:14px}
+  .chal div{background:var(--cream);border:2px solid var(--rust);border-radius:12px;padding:16px 18px;font-size:17px}
+  .cta{display:inline-block;background:var(--lime);color:#fff;font-weight:700;font-size:18px;padding:15px 36px;border-radius:999px;border:4px solid var(--brown);box-shadow:0 8px 0 var(--brown);transition:transform .1s,box-shadow .1s}
+  .cta:hover{transform:translateY(3px);box-shadow:0 5px 0 var(--brown)}
+  .ctawrap{text-align:center}
+  .charity{display:flex;gap:22px;align-items:center;flex-wrap:wrap;justify-content:center}
+  .charity img{height:90px;background:#fff;border-radius:12px;padding:8px;border:1px solid #eee}
+  .charity p{flex:1;min-width:260px;font-size:17px;line-height:1.5}
+  footer{text-align:center;padding:46px 22px;background:var(--brown);color:#f5d9b8;font-size:13px;line-height:1.8}
+</style>
+</head>
+<body>
+  <a class="back" href="index.html">← all 4 styles</a>
+  <div class="banner"></div>
+
+  <header class="hero">
+    <div class="deco" style="top:22px;left:8%">🌶️</div>
+    <div class="deco" style="top:50px;right:10%">🪅</div>
+    <div class="deco" style="bottom:34px;left:14%">🎉</div>
+    <div class="deco" style="bottom:24px;right:16%">🌮</div>
+    <p class="eyebrow">¡It's Almost Taco Time!</p>
+    <p class="subhead">Join us for a fun-filled day of running and excitement.</p>
+    <h1>Taco Bell 50K</h1>
+    <p class="edition">The Loco Strikes Back · 9th Edition of the International Taco Bell 50k Ultramarathon</p>
+    <p class="lede">¡La gran carrera! Part urban legend, part dare — with a higher DNF rate than the Leadville 100 and more barking spiders than the Barkley Marathons. Legend says it began with a hot tub, a stoic Russian, a short king from New York, and Susie. Held early October in Denver for International Taco Day. <b>Finish, and you're a SURVIVOR — revered and heckled for life.</b></p>
+    <div class="count">
+      <div><b id="d">00</b><small>DÍAS</small></div><div><b id="h">00</b><small>HRS</small></div>
+      <div><b id="m">00</b><small>MIN</small></div><div><b id="s">00</b><small>SEG</small></div>
+    </div>
+  </header>
+
+  <section>
+    <h2>Race Details</h2>
+    <div class="card"><div class="details">
+      <div><div class="k">Date</div><div class="v" id="d-date"></div></div>
+      <div><div class="k">Start Time</div><div class="v" id="d-time"></div></div>
+      <div><div class="k">Location</div><div class="v" id="d-loc"></div></div>
+    </div></div>
+  </section>
+
+  <section>
+    <h2>The Course</h2>
+    <p class="lede2">31 millas. 10 Taco Bells. Una piñata of regret.</p>
+    <div class="strava"><iframe loading="lazy" id="strava" title="Taco Bell 50k route on Strava"></iframe></div>
+    <p class="ctawrap" style="margin:18px 0 26px"><a class="cta" id="stravabtn" href="#" target="_blank" rel="noopener">Abrir en Strava »</a></p>
+    <div id="map"></div>
+    <p class="note">El circuito real de Strava (30.9 millas) — salida y meta en 447 S Broadway — con los 10 Taco Bells repartidos alrededor. Toca un 🌮 para ver qué comer.</p>
+  </section>
+
+  <section>
+    <h2>The 10 Taco Bell Stops</h2>
+    <p class="sub">Toca una parada para abrirla en Google Maps · numeradas alrededor del circuito</p>
+    <div id="stoplist"></div>
+  </section>
+
+  <section>
+    <h2>Race Rules</h2>
+    <p class="lede2">Las reglas. No excuses. ¡Vámonos!</p>
+    <div class="card"><ul class="rules" id="rules"></ul></div>
+  </section>
+
+  <section>
+    <h2>Congratulations?</h2>
+    <div class="chal" id="chal"></div>
+  </section>
+
+  <section class="ctawrap"><a class="cta" id="register" href="#">Register for 2026</a></section>
+
+  <section>
+    <h2>Volunteer With Us</h2>
+    <div class="card" style="text-align:center">
+      <p style="font-size:17px;line-height:1.6" id="vol"></p>
+      <p style="margin-top:22px"><a class="cta" id="volunteer" href="#">Volunteer for 2026</a></p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Charity Partner</h2>
+    <div class="card charity"><img id="achilles" alt="Achilles International Denver Chapter"/><p id="char"></p></div>
+    <p class="ctawrap" style="margin-top:24px"><a class="cta" id="donate" href="#" target="_blank" rel="noopener">Donate</a></p>
+  </section>
+
+  <section>
+    <h2>FAQ</h2>
+    <div id="faq"></div>
+  </section>
+
+  <footer>
+    This event is not sponsored by or endorsed by Taco Bell Corp., so be cool.<br/>
+    Fan-made fiesta tribute · self-supported novelty run. ¡Buena suerte!
+  </footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="route.js"></script>
+<script src="data.js"></script>
+<script>
+  document.getElementById('d-date').textContent = TB.details.date;
+  document.getElementById('d-time').textContent = TB.details.time;
+  document.getElementById('d-loc').textContent = TB.details.location;
+  document.getElementById('strava').src = TB.strava;
+  document.getElementById('stravabtn').href = TB.stravaRoute;
+  document.getElementById('vol').textContent = TB.volunteer;
+  document.getElementById('char').textContent = TB.charity;
+  document.getElementById('achilles').src = TB.achillesLogo;
+  document.getElementById('register').href = TB.site;
+  document.getElementById('volunteer').href = TB.site;
+  document.getElementById('donate').href = TB.charityUrl;
+  document.getElementById('chal').innerHTML = TB.challenges.map(function(c){return '<div>'+c+'</div>';}).join('');
+  TB_renderRules(document.getElementById('rules'), '', true);
+  TB_countdown({d:'d',h:'h',m:'m',s:'s'});
+  TB_buildMap('map', { tile:"https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", marker:"#e23636", accent:"#ffb300", line:"#c1440e", casing:"#4a2511", glow:false });
+  TB_renderStopList(document.getElementById('stoplist'));
+  TB_renderFAQ(document.getElementById('faq'));
+</script>
+</body>
+</html>
